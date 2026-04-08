@@ -1,0 +1,591 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>等差数列通项公式推导 - 阶梯式可视化</title>
+
+<link href="https://lsbtta-fz-cdn.laoshibang.com/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://lsbtta-fz-cdn.laoshibang.com/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<link href="https://lsbtta-fz-cdn.laoshibang.com/npm/fontawesome-free-7.1.0-web/css/all.min.css" rel="stylesheet">
+<script src="https://lsbtta-fz-cdn.laoshibang.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+<style>
+.pt-safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.pb-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+body {
+  background: linear-gradient(135deg, #E6F2FF 0%, #F8FBFF 100%);
+  min-height: 100vh;
+}
+
+.formula-section {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(70, 130, 180, 0.15);
+}
+
+.step-item {
+  background: linear-gradient(135deg, #E6F2FF 0%, #F0F7FF 100%);
+  border-left: 4px solid #4682B4;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.step-item.active {
+  border-left-color: #2F5F8F;
+  background: linear-gradient(135deg, #D0E8FF 0%, #E0F0FF 100%);
+  box-shadow: 0 6px 24px rgba(47, 95, 143, 0.25);
+  transform: translateX(8px);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #4682B4;
+  color: white;
+  border-radius: 50%;
+  font-weight: 700;
+  margin-right: 16px;
+  font-size: 1.25rem;
+}
+
+.step-item.active .step-number {
+  background: #2F5F8F;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(47, 95, 143, 0.7); }
+  50% { box-shadow: 0 0 0 12px rgba(47, 95, 143, 0); }
+}
+
+.staircase-container {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(70, 130, 180, 0.15);
+  min-height: 500px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stair-step {
+  position: absolute;
+  background: linear-gradient(135deg, #E6F2FF 0%, #D0E8FF 100%);
+  border: 3px solid #4682B4;
+  border-radius: 8px;
+  transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  opacity: 0;
+  transform: scale(0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.stair-step.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.stair-step.highlight {
+  background: linear-gradient(135deg, #4682B4 0%, #2F5F8F 100%);
+  border-color: #2F5F8F;
+  box-shadow: 0 8px 32px rgba(47, 95, 143, 0.4);
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+.stair-label {
+  font-weight: 700;
+  color: #2F5F8F;
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+
+.stair-step.highlight .stair-label {
+  color: white;
+}
+
+.stair-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #4682B4;
+}
+
+.stair-step.highlight .stair-value {
+  color: white;
+}
+
+.d-tag {
+  position: absolute;
+  background: #2F5F8F;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.5s ease;
+}
+
+.d-tag.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.control-panel {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(70, 130, 180, 0.15);
+}
+
+.input-group-modern {
+  background: #F8FBFF;
+  border: 2px solid #4682B4;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+}
+
+.input-group-modern:focus-within {
+  border-color: #2F5F8F;
+  box-shadow: 0 0 0 4px rgba(47, 95, 143, 0.1);
+  background: white;
+}
+
+.input-group-modern label {
+  font-weight: 700;
+  color: #2F5F8F;
+  font-size: 1.125rem;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input-group-modern input {
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #4682B4;
+  width: 100%;
+  outline: none;
+}
+
+.slider-container {
+  margin-top: 24px;
+}
+
+.slider-label {
+  font-weight: 700;
+  color: #2F5F8F;
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.slider-value {
+  display: inline-block;
+  background: #2F5F8F;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-left: 12px;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #4682B4 0%, #2F5F8F 100%);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2F5F8F;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(47, 95, 143, 0.4);
+  transition: all 0.3s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 6px 16px rgba(47, 95, 143, 0.6);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2F5F8F;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 12px rgba(47, 95, 143, 0.4);
+  transition: all 0.3s ease;
+}
+
+.formula-final {
+  background: linear-gradient(135deg, #2F5F8F 0%, #4682B4 100%);
+  color: white;
+  padding: 32px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 800;
+  box-shadow: 0 8px 32px rgba(47, 95, 143, 0.4);
+  margin-top: 32px;
+}
+
+.highlight-var {
+  color: #FFD700;
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-color: #FFD700;
+  text-decoration-thickness: 3px;
+}
+
+.info-card {
+  background: linear-gradient(135deg, #E6F2FF 0%, #F0F7FF 100%);
+  border: 2px solid #4682B4;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 24px;
+}
+
+.info-card h5 {
+  color: #2F5F8F;
+  font-weight: 700;
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+}
+
+.info-card p {
+  color: #4682B4;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .formula-section, .staircase-container, .control-panel {
+    padding: 20px;
+  }
+  
+  .step-item {
+    padding: 16px;
+  }
+  
+  .stair-step {
+    min-width: 60px;
+    min-height: 60px;
+  }
+  
+  .formula-final {
+    font-size: 1.5rem;
+    padding: 24px;
+  }
+}
+</style>
+<link rel="stylesheet" href="https://lsbtta-cdn.laoshibang.com/aiteacher/h5/tailwind-390b165e_1775565458306.css"></head>
+<body class="pt-safe-top pb-safe-bottom" style="touch-action: manipulation; user-select: none;"><span style="font-size: 14px;color: #33333359;position: absolute;bottom: 8px;left: 50%;transform: translateX(-50%);">内容由AI生成</span>
+
+<nav class="navbar navbar-light bg-white shadow-sm mb-4">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1 text-[#4682B4]">
+      <i class="fa-solid fa-stairs"></i> 等差数列通项公式推导
+    </span>
+    <button class="btn btn-outline-primary min-h-[44px] px-4" onclick="resetAll()">
+      <i class="fa-solid fa-rotate-right"></i> 重置
+    </button>
+  </div>
+</nav>
+
+<main class="container mb-5">
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="control-panel">
+        <h4 class="text-[#2F5F8F] fw-bold mb-4 text-center text-2xl">参数设置</h4>
+        
+        <div class="input-group-modern">
+          <label for="firstTerm"><i class="fa-solid fa-flag-checkered"></i> 首项 a₁</label>
+          <input type="number" id="firstTerm" value="2" onchange="updateVisualization()">
+        </div>
+        
+        <div class="input-group-modern">
+          <label for="commonDiff"><i class="fa-solid fa-plus"></i> 公差 d</label>
+          <input type="number" id="commonDiff" value="3" onchange="updateVisualization()">
+        </div>
+        
+        <div class="slider-container">
+          <div class="slider-label">
+            <i class="fa-solid fa-list-ol"></i> 项数 n
+            <span class="slider-value" id="nValueDisplay">1</span>
+          </div>
+          <input type="range" id="nSlider" min="1" max="8" value="1" oninput="updateN()">
+        </div>
+        
+        <div class="info-card">
+          <h5><i class="fa-solid fa-lightbulb"></i> 核心理解</h5>
+          <p>每个台阶代表一项，高度差就是公差 d。从首项开始，每上一个台阶就加一次 d，所以第 n 项需要加 (n-1) 次。</p>
+        </div>
+      </div>
+      
+      <div class="formula-section mt-4">
+        <h4 class="text-[#2F5F8F] fw-bold mb-4 text-center text-2xl">推导步骤</h4>
+        <div id="stepsContainer"><div class="step-item active">
+      <div class="d-flex align-items-start">
+        <span class="step-number">1</span>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold text-[#2F5F8F] mb-2 text-xl">首项</h5>
+          <p class="mb-2 text-[#4682B4] text-lg" style="font-weight: 700;">a₁ = 2</p>
+          <p class="mb-0 text-[#4682B4] text-base">数列的起点</p>
+        </div>
+      </div>
+    </div><div class="step-item ">
+      <div class="d-flex align-items-start">
+        <span class="step-number">2</span>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold text-[#2F5F8F] mb-2 text-xl">第2项</h5>
+          <p class="mb-2 text-[#4682B4] text-lg" style="font-weight: 700;">a₂ = a₁ + d = 2 + 3 = 5</p>
+          <p class="mb-0 text-[#4682B4] text-base">加1次公差</p>
+        </div>
+      </div>
+    </div><div class="step-item ">
+      <div class="d-flex align-items-start">
+        <span class="step-number">3</span>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold text-[#2F5F8F] mb-2 text-xl">第3项</h5>
+          <p class="mb-2 text-[#4682B4] text-lg" style="font-weight: 700;">a₃ = a₁ + 2d = 2 + 2×3 = 8</p>
+          <p class="mb-0 text-[#4682B4] text-base">加2次公差</p>
+        </div>
+      </div>
+    </div><div class="step-item ">
+      <div class="d-flex align-items-start">
+        <span class="step-number">4</span>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold text-[#2F5F8F] mb-2 text-xl">第n项</h5>
+          <p class="mb-2 text-[#4682B4] text-lg" style="font-weight: 700;">a<sub>n</sub> = a₁ + (n-1)d</p>
+          <p class="mb-0 text-[#4682B4] text-base">加(n-1)次公差</p>
+        </div>
+      </div>
+    </div></div>
+      </div>
+    </div>
+    
+    <div class="col-12 col-lg-7">
+      <div class="staircase-container" id="staircaseContainer">
+        <div class="text-center mb-4">
+          <h4 class="text-[#2F5F8F] fw-bold text-2xl">阶梯式累加可视化</h4>
+          <p class="text-[#4682B4] text-lg mt-2">每一级台阶高度 = 公差 d</p>
+        </div>
+        <div id="staircaseCanvas" style="height: 400px;"><div class="stair-step" style="left: 0px; bottom: 0px; height: 55px;">
+      <div class="stair-label">a1</div>
+      <div class="stair-value">2</div>
+    </div></div>
+      </div>
+      
+      <div class="formula-final" id="finalFormula">
+    <div class="mb-3">通项公式</div>
+    <div style="font-size: 2.5rem;">
+      a<sub>n</sub> = <span class="highlight-var">a₁</span> + (<span class="highlight-var">n</span>-1)<span class="highlight-var">d</span>
+    </div>
+  </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background: linear-gradient(135deg, #4682B4 0%, #2F5F8F 100%);">
+        <h5 class="modal-title text-white fw-bold text-xl" id="modalTitle">项详情</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div id="modalContent" style="font-size: 1.25rem; color: #2F5F8F; line-height: 2;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary min-h-[44px] px-4" data-bs-dismiss="modal" style="left: 0px; top: 0px; transform: matrix(1, 0, 0, 1, 16, -5);">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>var currentN = 1;
+var a1 = 2;
+var d = 3;
+var animationTimeout = null;
+var detailModalInstance = null;
+function updateN() {
+  var slider = document.getElementById('nSlider');
+  var display = document.getElementById('nValueDisplay');
+  currentN = parseInt(slider.value);
+  if (display) {
+    display.textContent = currentN;
+  }
+  if (animationTimeout) {
+    clearTimeout(animationTimeout);
+  }
+  animationTimeout = setTimeout(function () {
+    updateVisualization();
+  }, 300);
+}
+function updateVisualization() {
+  var firstTermInput = document.getElementById('firstTerm');
+  var commonDiffInput = document.getElementById('commonDiff');
+  if (firstTermInput && commonDiffInput) {
+    a1 = parseFloat(firstTermInput.value) || 0;
+    d = parseFloat(commonDiffInput.value) || 0;
+  }
+  renderSteps();
+  renderStaircase();
+  updateFinalFormula();
+}
+function renderSteps() {
+  var container = document.getElementById('stepsContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  var steps = [{
+    num: 1,
+    label: '首项',
+    formula: "a\u2081 = ".concat(a1),
+    desc: '数列的起点'
+  }, {
+    num: 2,
+    label: '第2项',
+    formula: "a\u2082 = a\u2081 + d = ".concat(a1, " + ").concat(d, " = ").concat(a1 + d),
+    desc: '加1次公差'
+  }, {
+    num: 3,
+    label: '第3项',
+    formula: "a\u2083 = a\u2081 + 2d = ".concat(a1, " + 2\xD7").concat(d, " = ").concat(a1 + 2 * d),
+    desc: '加2次公差'
+  }, {
+    num: 4,
+    label: '第n项',
+    formula: "a<sub>n</sub> = a\u2081 + (n-1)d",
+    desc: '加(n-1)次公差'
+  }];
+  steps.forEach(function (step, index) {
+    var isActive = index === 0 && currentN === 1 || index === 1 && currentN === 2 || index === 2 && currentN === 3 || index === 3 && currentN >= 4;
+    var stepDiv = document.createElement('div');
+    stepDiv.className = "step-item ".concat(isActive ? 'active' : '');
+    stepDiv.innerHTML = "\n      <div class=\"d-flex align-items-start\">\n        <span class=\"step-number\">".concat(step.num, "</span>\n        <div class=\"flex-grow-1\">\n          <h5 class=\"fw-bold text-[#2F5F8F] mb-2 text-xl\">").concat(step.label, "</h5>\n          <p class=\"mb-2 text-[#4682B4] text-lg\" style=\"font-weight: 700;\">").concat(step.formula, "</p>\n          <p class=\"mb-0 text-[#4682B4] text-base\">").concat(step.desc, "</p>\n        </div>\n      </div>\n    ");
+    container.appendChild(stepDiv);
+  });
+}
+function renderStaircase() {
+  var canvas = document.getElementById('staircaseCanvas');
+  if (!canvas) return;
+  canvas.innerHTML = '';
+  var containerWidth = canvas.offsetWidth;
+  var containerHeight = 400;
+  var stepWidth = Math.min(80, containerWidth / (currentN + 1));
+  var stepHeight = Math.min(60, containerHeight / (currentN + 2));
+  var _loop = function _loop(i) {
+    var stepDiv = document.createElement('div');
+    stepDiv.className = 'stair-step';
+    var left = i * stepWidth;
+    var bottom = (i - 1) * stepHeight;
+    var value = a1 + (i - 1) * d;
+    stepDiv.style.left = "".concat(left, "px");
+    stepDiv.style.bottom = "".concat(bottom, "px");
+    stepDiv.style.width = "".concat(stepWidth - 10, "px");
+    stepDiv.style.height = "".concat(stepHeight - 5, "px");
+    stepDiv.innerHTML = "\n      <div class=\"stair-label\">a".concat(i, "</div>\n      <div class=\"stair-value\">").concat(value, "</div>\n    ");
+    stepDiv.addEventListener('click', function () {
+      return showDetail(i, value);
+    });
+    canvas.appendChild(stepDiv);
+    setTimeout(function () {
+      stepDiv.classList.add('visible');
+    }, i * 300);
+    if (i > 1) {
+      var dTag = document.createElement('div');
+      dTag.className = 'd-tag';
+      dTag.textContent = "+".concat(d);
+      dTag.style.left = "".concat(left - stepWidth / 2, "px");
+      dTag.style.bottom = "".concat(bottom + stepHeight + 10, "px");
+      canvas.appendChild(dTag);
+      setTimeout(function () {
+        dTag.classList.add('show');
+      }, i * 300 + 200);
+    }
+    if (i === currentN) {
+      setTimeout(function () {
+        stepDiv.classList.add('highlight');
+      }, i * 300 + 400);
+    }
+  };
+  for (var i = 1; i <= currentN; i++) {
+    _loop(i);
+  }
+}
+function showDetail(n, value) {
+  var modalTitle = document.getElementById('modalTitle');
+  var modalContent = document.getElementById('modalContent');
+  if (modalTitle && modalContent) {
+    modalTitle.innerHTML = "\u7B2C ".concat(n, " \u9879\u8BE6\u60C5");
+    var calculation = '';
+    if (n === 1) {
+      calculation = "a\u2081 = <strong style=\"color: #2F5F8F;\">".concat(a1, "</strong>");
+    } else {
+      calculation = "\n        a<sub>".concat(n, "</sub> = a\u2081 + (").concat(n, "-1)d<br>\n        = ").concat(a1, " + ").concat(n - 1, "\xD7").concat(d, "<br>\n        = ").concat(a1, " + ").concat((n - 1) * d, "<br>\n        = <strong style=\"color: #2F5F8F; font-size: 1.5rem;\">").concat(value, "</strong>\n      ");
+    }
+    modalContent.innerHTML = "\n      <div class=\"mb-3\">\n        <i class=\"fa-solid fa-calculator text-[#4682B4]\" style=\"font-size: 2rem;\"></i>\n      </div>\n      <div>".concat(calculation, "</div>\n      <div class=\"mt-4 p-3\" style=\"background: #E6F2FF; border-radius: 8px;\">\n        <small style=\"color: #2F5F8F;\">\n          \u4ECE\u9996\u9879 ").concat(a1, " \u5F00\u59CB\uFF0C\u7D2F\u52A0\u4E86 <strong>").concat(n - 1, "</strong> \u6B21\u516C\u5DEE ").concat(d, "\n        </small>\n      </div>\n    ");
+    if (!detailModalInstance) {
+      var modalElement = document.getElementById('detailModal');
+      if (modalElement) {
+        detailModalInstance = new bootstrap.Modal(modalElement);
+      }
+    }
+    if (detailModalInstance) {
+      detailModalInstance.show();
+    }
+  }
+}
+function updateFinalFormula() {
+  var formula = document.getElementById('finalFormula');
+  if (!formula) return;
+  formula.innerHTML = "\n    <div class=\"mb-3\">\u901A\u9879\u516C\u5F0F</div>\n    <div style=\"font-size: 2.5rem;\">\n      a<sub>n</sub> = <span class=\"highlight-var\">a\u2081</span> + (<span class=\"highlight-var\">n</span>-1)<span class=\"highlight-var\">d</span>\n    </div>\n  ";
+}
+function resetAll() {
+  var firstTermInput = document.getElementById('firstTerm');
+  var commonDiffInput = document.getElementById('commonDiff');
+  var slider = document.getElementById('nSlider');
+  var display = document.getElementById('nValueDisplay');
+  if (firstTermInput) firstTermInput.value = '2';
+  if (commonDiffInput) commonDiffInput.value = '3';
+  if (slider) slider.value = '1';
+  if (display) display.textContent = '1';
+  currentN = 1;
+  a1 = 2;
+  d = 3;
+  updateVisualization();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  var modalElement = document.getElementById('detailModal');
+  if (modalElement) {
+    detailModalInstance = new bootstrap.Modal(modalElement);
+  }
+  updateVisualization();
+});</script>
+
+
+</body></html>
